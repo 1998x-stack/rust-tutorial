@@ -57,7 +57,7 @@
 
         <p>想象这个场景：你需要写一个函数，找出数组中的最大值。对i32写一个版本，对f64写一个版本，对String再写一个版本——三个函数除了类型不同，逻辑完全一样。这种重复几乎每位学习者都会遇上。</p>
 
-        <p>我当时为一个统计库写了5个版本的<code>max</code>函数，分别处理<code>i32</code>、<code>i64</code>、<code>f32</code>、<code>f64</code>和<code>u64</code>。直到我的导师看到代码，只说了一句："你听说过<strong>泛型</strong>吗？"</p>
+        <p>设想一个很典型的场景（教学示意）：你要为一个统计库写<code>max</code>函数，分别处理<code>i32</code>、<code>i64</code>、<code>f32</code>、<code>f64</code>和<code>u64</code>。五个函数除了类型不同，逻辑完全一样，改一个 bug 就要改五遍——而且总有一个版本会忘了改。解决它的工具就是<strong>泛型</strong>。</p>
 
         <p>泛型（Generics）是Rust乃至所有现代静态语言的核心能力——它让你编写适用于多种类型的代码，而无需为每个类型重复编写。Rust的<code>Vec&lt;T&gt;</code>、<code>Option&lt;T&gt;</code>、<code>Result&lt;T, E&gt;</code>都是泛型的产物。这一章我们就来揭开泛型的面纱。</p>
 
