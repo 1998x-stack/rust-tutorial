@@ -361,9 +361,9 @@ core = { path = "../core" }</code></pre>
             <strong>Workspace的常见坑</strong>：每个子crate的<code>Cargo.toml</code>都要有自己的<code>[package]</code>段，不能缺少<code>version</code>和<code>edition</code>。另外，如果子crate之间有循环依赖（A依赖B，B也依赖A），Rust是不允许的——编译器会报错。这迫使你认真考虑模块划分，理清依赖层次。
         </div>
 
-        <h2>实战示例：一个真实的项目结构</h2>
+        <h2>实战示例：一个典型的 workspace 结构</h2>
 
-        <p>下面展示一个我参与过的Rust后端项目结构，让你直观感受生产环境中的模块划分：</p>
+        <p>下面展示一个常见的 Rust 后端服务 workspace 布局（<strong>教学示意</strong>），用来直观感受模块划分：</p>
 
         <pre><code>auth_service/                    # 认证服务
 ├── Cargo.toml                  # workspace根
