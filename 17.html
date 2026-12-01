@@ -53,13 +53,13 @@
 
         <h1>第17章 常见实用Trait</h1>
 
-        <h2>开篇：那个因为忘记实现Display而被骂了一整年的API</h2>
+        <h2>开篇：当结构体不肯告诉你它是谁</h2>
 
-        <p>故事发生在2017年，我维护的一个Go微服务中。线上出问题时，我只能看到一串串的<code>&amp;{0xc0000ba000 0xc0000be000 &lt;nil&gt;}</code>——Go的<code>%v</code>对结构体的默认输出。每次排查问题，我都得在代码里加临时日志、重新部署、复现问题、再部署、再调试……一个线上问题从发现到定位往往需要几个小时，因为标准库永远不会告诉你"这个结构体里的字段到底打印的是什么"。</p>
+        <p>设想一个场景（本章的教学示意，不是某次真实事故的复述）：你在维护一个Go服务，排障时只能看到一串串的<code>&amp;{0xc0000ba000 0xc0000be000 &lt;nil&gt;}</code>——Go的<code>%v</code>对结构体的默认输出。于是你加临时日志、重新部署、复现问题、再部署、再调试……因为默认的格式化路径永远不会告诉你“这个结构体里的字段到底打印的是什么”。</p>
 
-        <p>切到Rust后，第一次写<code>println!("{:?}", my_struct);</code>时，我看到了一个格式良好、包含所有字段的输出——因为我顺手写了一行<code>#[derive(Debug)]</code>。那一刻的感动，就像一个常年用手电筒走夜路的人突然发现头顶有路灯。</p>
+        <p>同一个场景搬到Rust里，写下<code>println!("{:?}", my_struct);</code>之前，你只需要顺手加一行<code>#[derive(Debug)]</code>，就能得到一个格式良好、包含所有字段的输出。这种“默认就有、且信息完整”的可观测性，就像一个常年用手电筒走夜路的人突然发现头顶有路灯（仍是教学示意）。</p>
 
-        <p>这个故事的要点是：Rust中那些"小小的trait"——<code>Debug</code>、<code>Display</code>、<code>From</code>、<code>Deref</code>、<code>Drop</code>、<code>Clone</code>——看起来不起眼，但它们是Rust代码的<strong>基础设施</strong>。不懂这些trait，你的Rust代码就会写得很别扭；懂它们，你就能写出既优雅又符合社区惯例的代码。</p>
+        <p>这个小对比的要点是：Rust中那些“小小的trait”——<code>Debug</code>、<code>Display</code>、<code>From</code>、<code>Deref</code>、<code>Drop</code>、<code>Clone</code>——看起来不起眼，但它们是Rust代码的<strong>基础设施</strong>。不懂这些trait，你的Rust代码就会写得很别扭；懂它们，你就能写出既优雅又符合社区惯例的代码。</p>
 
         <h2>Display与Debug — fmt格式化、自定义输出</h2>
 
