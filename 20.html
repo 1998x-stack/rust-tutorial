@@ -57,7 +57,7 @@
 
         <p>设想一个典型的Go微服务数据竞争（<strong>教学示意</strong>）：一个全局缓存 map 在没有锁的情况下被多个 goroutine 并发读写。因为 Go 的 map 并发写入是未定义行为，程序可能崩溃、也可能只是默默丢写，重现概率完全看调度——这正是它难定位的原因。Go 的 race detector（<code>-race</code>）能发现被实际执行到的那部分竞争，但没执行到的路径它也无从报告。
 
-        <p>切到Rust后，同样的并发场景——多个线程并发读取配置、偶尔写入更新——你猜怎样？第一次编译时，Rust编译器直接拒绝了代码，告诉我数据访问可能存在竞争。我不需要花费数小时在竞态条件调试上，因为<strong>编译器已经把所有的数据竞争消灭在了代码提交之前</strong>。这就是Rust的"Fearless Concurrency"——无畏并发。</p>
+        <p>同样搬进 Rust：多个线程并发读取配置、偶尔写入更新。Rust编译器会在第一次编译时直接拒绝那份没加锁的代码，报错指出跨线程共享的可变访问不满足 <code>Sync</code>。也就是说，<strong>数据竞争在代码提交之前就被编译器拦住了</strong>，不需要等到线上靠重现概率去抓。这就是Rust的"Fearless Concurrency"——无畏并发。</p>
 
         <div class="highlight">
             <strong>Rust的安全承诺</strong>：Rust的所有权系统在编译期就保证了<strong>数据竞争（Data Race）</strong>不会发生。数据竞争被定义为：两个或更多线程同时访问同一内存位置，其中至少一个是写操作，且没有同步机制。Rust的类型系统加<code>Send</code>/<code>Sync</code> trait从根源上杜绝了这种可能。
@@ -342,7 +342,7 @@ fn main() {
             <strong>Send/Sync 自动实现的条件</strong>：你几乎不需要手动实现它们。编译器根据类型组成自动推导。如果你发现某个类型不能跨线程（比如<code>Rc&lt;T&gt;</code>），是编译器在保护你——而不是"编译器太笨"。<code>Rc</code>的非原子引用计数在多线程下会数据竞争，所以它<strong>不是Send</strong>，也不是Sync。要用<code>Arc</code>替换。
         </div>
 
-        <p>手动实现<code>Send</code>或<code>Sync</code>需要使用<code>unsafe</code>——因为编译器无法验证你的实现是否正确。99.9%的情况下你不需要手动实现它们。</p>
+        <p>手动实现<code>Send</code>或<code>Sync</code>需要使用<code>unsafe</code>——因为编译器无法验证你的实现是否正确。绝大多数情况下你不需要手动实现它们（具体比例无关紧要，关键是不该随手写 <code>unsafe impl</code>）。</p>
 
         <h2>原子类型 — AtomicBool / AtomicUsize</h2>
 
