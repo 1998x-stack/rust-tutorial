@@ -416,7 +416,7 @@ criterion_main!(benches);</code></pre>
         <p>criterion会生成漂亮的HTML报告（如果你启用了<code>html_reports</code> feature），放在<code>target/criterion/reports/</code>目录下。它还支持对比不同版本的性能变化——如果你在重构，它能告诉你"这次改动让代码快了3%还是慢了5%"。</p>
 
         <div class="warning">
-            <strong>基准测试的坑</strong>：我曾经"优化"了一个函数，在benchmark上快了20%，欢天喜地合并了代码。第二天CI上的基准测试告诉我不但没有优化，反而慢了5%——原来我跑benchmark的时候笔记本电脑插着电源，而CI跑在节能模式上。永远记住：基准测试对<strong>运行环境</strong>极度敏感。在同样的硬件、同样的负载、多次运行下取平均值，结论才可信。
+            <strong>基准测试的坑</strong>：设想一次（<strong>教学示意</strong>）：你在本地笔记本上对比两版实现，看到新版快了 20%，合并后在 CI 的基准测试里却显示变慢。常见原因是两次测量不在<strong>同一运行环境</strong>：CPU 频率调控、电源/节能模式、后台负载、编译器版本与优化选项都可能不同。所以对比实验要固定硬件、固定负载、多次运行取统计分布，而不是只信一次测量。
         </div>
 
         <h3>本章小结</h3>
