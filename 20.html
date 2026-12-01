@@ -419,7 +419,7 @@ fn main() {
             <strong>选择指南</strong>：新手通常从<code>SeqCst</code>开始（最安全但最慢），然后通过性能分析确定瓶颈后放松到<code>Acquire/Release</code>。<code>Relaxed</code>只在计数器等不依赖顺序的场景下使用。内存序是复杂的话题，理解错了可能写出比不用原子更糟糕的bug。对于大多数场景，<code>Arc&lt;Mutex&lt;T&gt;&gt;</code>已经足够。
         </div>
 
-        <p>让我讲完这个故事：我之前提到的那个Go缓存项目，后来用Rust重写了——使用<code>Arc&lt;RwLock&lt;HashMap&gt;&gt;</code>加上一个<code>AtomicBool</code>做定期清理的标志。重写后的版本跑了18个月没出过一次并发相关的bug。在大多数公司里，一次严重的数据竞争事故造成的损失，就超过了整个团队学习Rust的成本。这就是"无畏并发"的商业价值。</p>
+        <p>把前面那个设想补完：同样的缓存，用Rust重写成<code>Arc&lt;RwLock&lt;HashMap&gt;&gt;</code>加上一个<code>AtomicBool</code>做定期清理标志，共享可变状态就被类型系统强制串行化了——读要拿读锁、写要拿写锁，忘掉加锁的写法根本编译不过。这不保证"永远没有并发 bug"（死锁、锁粒度过大导致性能问题仍然存在），但它把<strong>数据竞争这一类错误从运行时挪到了编译期</strong>。这就是"无畏并发"的实际含义。</p>
 
         <table>
             <thead>
