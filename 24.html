@@ -139,7 +139,7 @@ opt-level = 3          # 可以为特定依赖单独设置优化等级</code></p
 
         <h3>codegen-units</h3>
 
-        <p>Rust编译器默认将代码分成16个代码生成单元并行编译，以加快编译速度。但分单元编译会阻止某些内联优化。将<code>codegen-units</code>设为<code>1</code>可以让编译器做更激进的优化——典型性能提升在5-15%之间。</p>
+        <p>Rust编译器默认将代码分成16个代码生成单元并行编译，以加快编译速度。但分单元编译会阻止某些内联优化。将<code>codegen-units</code>设为<code>1</code>可以让编译器做更激进的优化——提升幅度取决于程序的跨单元调用密度，必须用自己的基准实测（本文不给出固定百分比，未在本仓重算）。代价是失去并行编译，编译时间明显变长。</p>
 
         <div class="tip">
             <strong>推荐配置</strong>：对于生产环境服务，推荐使用 <code>opt-level = 3</code> + <code>lto = "thin"</code> + <code>codegen-units = 1</code>。如果二进制体积很重要（例如部署到AWS Lambda），可以额外加上 <code>strip = "symbols"</code>。注意：LTO和单codegen unit会显著增加编译时间——CI流程中需要注意超时设置。
