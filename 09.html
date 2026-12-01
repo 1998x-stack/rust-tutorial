@@ -53,11 +53,11 @@
 
         <h1>第9章 集合类型</h1>
 
-        <h2>开篇：一个错误的集合选择让API慢了100倍</h2>
+        <h2>开篇：一个错误的集合选择如何拖慢查找</h2>
 
-        <p>在一次代码评审中，我看到同事写了一个"性能优化"：他把一个需要频繁按名字查找的配置表从<code>HashMap</code>改成了<code>Vec</code>，理由是"HashMap哈希计算有开销"。结果服务上线后，API响应时间从15ms飙升到1.5秒——他用了<code>Vec</code>的线性搜索（O(n)）替代了<code>HashMap</code>的哈希查找（平均O(1)），而配置表有20万条记录。</p>
+        <p>设想一次很常见的"性能优化"（<strong>教学示意</strong>）：有人把一个需要频繁按名字查找的配置表从<code>HashMap</code>改成了<code>Vec</code>，理由是"HashMap哈希算一次也有开销"。但查找就从哈希表的平均 O(1) 退化成 <code>Vec</code> 的线性搜索 O(n)——表越大，退化越明显：记录数翻 10 倍，单次查找的比较次数也大致翻 10 倍。</p>
 
-        <p>这个故事告诉我们：<strong>选对集合类型</strong>，比一点点微优化重要一万倍。Rust标准库提供了几种最常用的集合类型，每种都有自己的性能特征和使用场景。</p>
+        <p>这个设想告诉我们：<strong>选对集合类型</strong>，比一点点微优化重要得多。Rust标准库提供了几种最常用的集合类型，每种都有自己的性能特征和使用场景。</p>
 
         <p>这一章我们来逐个讲解：Vec、HashMap、HashSet、VecDeque，以及它们的迭代方式。</p>
 
@@ -233,7 +233,7 @@ let diff: HashSet&lt;_&gt; = a.difference(&amp;b).cloned().collect();  // {1,2}
 let sym_diff: HashSet&lt;_&gt; = a.symmetric_difference(&amp;b).cloned().collect(); // {1,2,4,5}</code></pre>
 
         <div class="tip">
-            <strong>HashSet与Vec的去重性能对比</strong>：对100万个随机整数去重，HashSet比Vec去重（先排序后去重）快5-10倍。但是HashSet的元素需要实现<code>Hash</code>和<code>Eq</code> trait——幸运的是所有基本类型和标准库类型都已经实现了。
+            <strong>HashSet与Vec的去重性能对比</strong>：两者的渐进复杂度不同：<code>Vec</code>先排序再相邻去重是 O(n log n)，<code>HashSet</code>摊还 O(n)；实测差距取决于数据规模与分布，请自己用仓内数据量测（本章不引用未重算的倍数）。但是HashSet的元素需要实现<code>Hash</code>和<code>Eq</code> trait——幸运的是所有基本类型和标准库类型都已经实现了。
         </div>
 
         <h2>VecDeque：双端队列</h2>
