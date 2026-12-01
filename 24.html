@@ -330,7 +330,7 @@ sudo apt install mold
         <p>对于macOS用户，Apple的<code>ld64</code>已经很快，但<code>lld</code>（LLVM的链接器）可以作为替代选择。</p>
 
         <div class="tip">
-            <strong>实测数据</strong>：在一个中等规模的Rust项目（约200个依赖crate）上，从<code>cargo clean</code>开始的全量release构建，使用mold相比默认链接器链接时间从85秒降低到12秒——加速约7倍。在CI/CD中，这个差距尤其显著。
+            <strong>怎么判断值不值得换</strong>：mold 主要缩短的是<strong>链接</strong>阶段，不改变编译时间。在依赖多的项目里链接往往是可见的瓶颈，但具体能快多少取决于项目规模、磁盘、并行度和链接器配置，本章不给倍数。自己量一下才有结论：先用<code>cargo clean &amp;&amp; time cargo build --release</code>记录基线，再换上 mold 重跑同样命令对比。
         </div>
 
         <h2>Profile-Guided Optimization (PGO)</h2>
