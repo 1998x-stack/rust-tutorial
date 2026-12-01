@@ -292,11 +292,11 @@ panic = "abort"    # panic时直接abort而非unwind，减小体积</code></pre>
             <li><strong>LTO</strong>：链接时优化，让LLVM在链接整个程序时做跨模块的优化。能提升5-15%的性能，但显著增加链接时间。</li>
             <li><strong>codegen-units</strong>：Rust默认将crate分为16个并行编译单元来加速编译。但单元之间的边界会阻止某些优化。设为1时所有代码在同一个单元中编译，性能最优。</li>
             <li><strong>strip</strong>：Release版本如果不需要调试或符号信息（比如分发给用户的CLI工具），strip掉符号可以显著减小二进制体积。</li>
-            <li><strong>panic = "abort"</strong>：去除panic时栈展开的代码，二进制体积能小10-30%。代价是panic时无法得到栈回溯。</li>
+            <li><strong>panic = "abort"</strong>：去除panic时栈展开的代码，二进制体积会变小（具体幅度取决于代码中漏点数量，需实测）。代价是panic时无法得到栈回溯。</li>
         </ul>
 
         <div class="warning">
-            <strong>一个真实的坑</strong>：我曾经把一个<code>--release</code>编译的服务部署到生产环境，结果它在某个并发压力下panic了——但因为我们用了<code>panic = "abort"</code>，没有栈回溯，只看到了<code>Aborted (core dumped)</code>。花了整整两天才复现并定位问题。所以<strong>线上环境建议保留调试符号</strong>（设为<code>strip = "none"</code>），或者在panic时至少能看到backtrace。
+            <strong>一个典型的坑</strong>：设想一个服务用<code>--release</code>编译，同时又设了<code>panic = "abort"</code>（<strong>教学示意</strong>）。一旦它在并发压力下panic，进程只会输出类似<code>Aborted (core dumped)</code>的一行，没有栈回溯——定位就得多花很多时间。所以<strong>线上环境建议保留调试符号</strong>（设<code>strip = "none"</code>），或者在panic时至少能看到backtrace。
         </div>
 
         <h2>发布到crates.io — crate命名、文档、README、发布流程</h2>
