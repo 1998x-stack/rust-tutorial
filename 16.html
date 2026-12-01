@@ -289,7 +289,7 @@ panic = "abort"    # panic时直接abort而非unwind，减小体积</code></pre>
 
         <p>这里有一些关键配置的解读：</p>
         <ul>
-            <li><strong>LTO</strong>：链接时优化，让LLVM在链接整个程序时做跨模块的优化。能提升5-15%的性能，但显著增加链接时间。</li>
+            <li><strong>LTO</strong>：链接时优化，让LLVM在链接整个程序时做跨模块的优化。它有时能在基准里带来可测量的性能提升，但幅度强依赖于程序形状，必须用你自己的基准实测（本文不给出固定百分比，未在本仓重算），且会显著增加链接时间。</li>
             <li><strong>codegen-units</strong>：Rust默认将crate分为16个并行编译单元来加速编译。但单元之间的边界会阻止某些优化。设为1时所有代码在同一个单元中编译，性能最优。</li>
             <li><strong>strip</strong>：Release版本如果不需要调试或符号信息（比如分发给用户的CLI工具），strip掉符号可以显著减小二进制体积。</li>
             <li><strong>panic = "abort"</strong>：去除panic时栈展开的代码，二进制体积会变小（具体幅度取决于代码中漏点数量，需实测）。代价是panic时无法得到栈回溯。</li>
