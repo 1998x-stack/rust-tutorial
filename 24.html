@@ -286,7 +286,7 @@ fn main() {
         <p>注意：在Rust中，使用<code>Box::leak()</code>、<code>std::mem::forget()</code>或<code>std::rc::Rc</code>循环引用会导致"有意的"内存泄漏。Valgrind会报告这些，但不一定是bug——需要结合代码上下文判断。</p>
 
         <div class="warning">
-            <strong>性能分析陷阱</strong>：Profiling工具自身会产生开销。perf基于采样，对性能影响极小（~1%）；heaptrack会拦截所有内存分配操作，可能导致程序运行速度下降10-20倍；Valgrind更夸张——可能会让你的程序慢30-100倍。因此：<strong>在开发环境的压力测试中进行profiling，不要直接在线上生产环境运行</strong>，除非使用基于采样的工具（如perf）。
+            <strong>性能分析陷阱</strong>：Profiling工具自身会产生开销。perf基于采样，开销很小；heaptrack会拦截每一次内存分配，程序可能慢一个数量级以上；Valgrind 类的动态二进制插桩工具通常会让程序慢数十倍（这里的倍数只是量级描述，来自各工具文档的常见描述，未在本仓重算；请在你的环境先量一下开销再解读报告）。因此：<strong>在开发环境的压力测试中进行profiling，不要直接在线上生产环境跑</strong>，除非使用基于采样的工具（如perf）。
         </div>
 
         <h2>编译时优化</h2>
@@ -364,7 +364,7 @@ RUSTFLAGS="-C profile-use=/tmp/pgo-data" \
         </ul>
 
         <div class="highlight">
-            <strong>PGO的陷阱</strong>：在2022年Rust社区有一个著名案例——某个项目使用PGO后性能<strong>下降了</strong>。原因是开发者用了一个毫无代表性的benchmark输入生成profile（只有几KB的数据），但程序实际处理的是数百MB的文件。这导致编译器根据错误的profile做出了次优决策。教训是：<strong>PGO的profile数据质量至关重要，必须使用与生产环境行为高度一致的工作负载</strong>。
+            <strong>PGO的陷阱</strong>：PGO 的收益完全依赖 profile 数据的代表性。设想（<strong>教学示意</strong>）开发者用一份只有几 KB 的小输入生成 profile，而程序实际处理的是数百 MB 的文件——编译器会把内联与分支布局的预算花在错误的路径上，结果可能反而比不开 PGO 更慢。教训是：<strong>PGO 的 profile 数据质量至关重要，必须使用与实际工作负载高度一致的输入</strong>。是否真的变快，需用你自己的 workload 前后对比实测。
         </div>
 
         <h3>BOLT（Binary Optimization and Layout Tool）</h3>
