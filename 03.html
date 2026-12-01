@@ -268,7 +268,7 @@ for i in 0..=5 {
 }</code></pre>
 
         <div class="warning">
-            <strong>一个真实的生产事故</strong>：我曾在一个网络服务中看到这样的代码——用<code>while</code>循环配合索引遍历一个Vec来查找数据。当数据量从几千涨到几百万时，这段代码成了性能瓶颈。原因很简单：<code>while</code>循环每次迭代都要做边界检查，而且无法利用CPU的向量化指令。改成<code>for element in collection</code>后，Rust的迭代器可以自动优化，性能提升了一个数量级。在Rust中，<code>for</code>通常是你的首选——它既是表达力的胜利，也是性能的胜利。
+            <strong>从索引循环到迭代器</strong>：设想一段代码（<strong>教学示意</strong>）——用<code>while</code>循环配合索引遍历一个<code>Vec</code>来查找数据。数据量小的时候看不出问题，但它有两个结构性开销：每次索引都要做边界检查；索引循环也不利于 LLVM 判断迭代无别名、从而错失自动向量化。改成<code>for element in collection</code>后，迭代器手上有长度和切片信息，边界检查可以在循环外一次性完成，也更容易被优化。具体快多少取决于写法、类型和数据集，需自己实测（本章不给倍数）。在 Rust 中，<code>for</code> 通常是首选。
         </div>
 
         <h2>match基础</h2>
