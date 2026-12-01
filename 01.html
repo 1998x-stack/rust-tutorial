@@ -55,18 +55,18 @@
 
         <h2>开篇：一次内存泄漏引发的学车冲动</h2>
 
-        <p>大家好，我是你们的讲师。在开始这门Rust课程之前，我想先讲一个真实的故事。</p>
+        <p>大家好，我是你们的讲师。在开始这门Rust课程之前，我想先讲一个场景——它是<strong>教学示意</strong>，但每一环在真实的C/C++服务里都可能发生。</p>
 
-        <p>2023年底，我在维护一个用C++编写的后端服务。这个服务负责处理实时日志流，日均吞吐量在TB级别。某一天凌晨2点，值班手机疯狂震动——服务的CPU使用率飙到了98%，内存占用以每分钟500MB的速度递增。我登录服务器，<code>htop</code>一看，12个worker进程中有一个吃掉了将近30GB的内存，而它的兄弟姐妹们每个只用了不到2GB。</p>
+        <p>设想一个用C++写的日志流后端服务（<strong>教学示意，非真实事故记录</strong>）：某个夜间，监控报警——CPU打满，内存占用持续上涌。登录机器用<code>htop</code>一看，多个 worker 进程里有一个的内存占用远高于其他几个。</p>
 
-        <p>我立刻意识到问题：某个worker出现了<strong>内存泄漏</strong>。开始排查：<code>gdb</code> attach上去，抓core dump，用<code>heaptrack</code>分析堆栈——花了我整整一个通宵，最终定位到一个<code>shared_ptr</code>循环引用导致的对象无法释放。修复只改了3行代码，但排查花了一整夜。</p>
+        <p>这类现象最常见的根因之一是<strong>内存泄漏</strong>。排查手段也很具体：用<code>heaptrack</code>或<code>valgrind --leak-check</code>看谁分配的块没被释放，或者用<code>gdb</code> attach 看调用栈。一个典型原因是<code>shared_ptr</code>循环引用——两个对象互相持有对方的<code>shared_ptr</code>，引用计数永远不归零，于是永远不会释放。修复往往只是把其中一条边改成<code>weak_ptr</code>，但定位过程可能很耗时。
 
-        <p>那天晚上我在想：有没有一种语言，能在<strong>编译阶段就杜绝这类问题</strong>？</p>
+        <p>于是问题变成：有没有一种语言，能在<strong>编译阶段就暴露这类结构性问题</strong>？</p>
 
-        <p>答案是<strong>Rust</strong>。它的所有权（Ownership）系统在编译时就保证不会有内存泄漏（除非你故意写<code>Box::leak</code>），不会有悬空指针，不会有数据竞争。这不是靠运行时GC做到的，而是靠一套<strong>编译期检查的规则</strong>——这就是Rust最核心的魅力。</p>
+        <p>答案是<strong>Rust</strong>。它的所有权（Ownership）系统在编译时就排除了悬空指针与数据竞争，错误的共享结构（比如两个对象互相持有对方的所有权）通常也会被编译期拒绝。需要注意：所有权并不等于“绝不泄漏”——用<code>Box::leak</code>，或用<code>Rc</code>/<code>Arc</code>构造循环引用（第19章）仍然会泄漏，只是那是一种<strong>显式的、你主动写出来的</strong>选择。这不是靠运行时GC做到的，而是靠一套<strong>编译期检查的规则</strong>——这就是Rust最核心的魅力。</p>
 
         <div class="highlight">
-            <strong>Rust连续多年在Stack Overflow开发者调查中被评为"最受喜爱的语言"。</strong>2025年，Rust正式进入Linux 6.x内核，成为继C之后第二种被Linux内核支持的系统级语言。这不是偶然——它的设计哲学解决了C/C++四十年来积累的痛点。
+            <strong>Rust在Stack Overflow开发者调查中连续多年位居“最受喜爱语言”榜首</strong>（该调查每年发布，具体年份与比例请查当期报告，未在本仓重算）。在系统工程侧，Rust已进入Linux内核主线：自Linux 6.1（2022年底）起内核可以启用Rust支持，成为继C之后第二种被内核接受的语言（需显式开启<code>CONFIG_RUST</code>，且并非所有子系统都可用）。这背后是它把一批C/C++常见的错误类型前移到了编译期。
         </div>
 
         <p>好，故事讲完了。让我们正式进入Rust的世界。</p>
@@ -366,7 +366,7 @@ serde = "1.0"</code></pre>
         <pre><code>rustup component add clippy
 cargo clippy</code></pre>
 
-        <p>clippy能帮你发现常见错误：不必要的克隆、冗余类型标注、性能低下的写法等等。我在初学Rust时，clippy帮我"纠正"了不下几十次代码风格——它是最好的Rust导师之一。</p>
+        <p>clippy能帮你发现常见错误：不必要的克隆、冗余类型标注、性能低下的写法等等。对学习者而言它很好用——它不只是报错，还会连着一句<code>help: ...</code>告诉你惯用写法该怎么写，是很好的入门导师。</p>
 
         <div class="warning">
             <strong>初学者的常见误区</strong>：很多人觉得clippy的警告"多管闲事"。但请相信我——认真阅读每一条clippy警告，理解它为什么这样建议，是快速提升Rust水平的捷径。clippy背后的建议很多来自Rust核心团队和社区数十年的经验总结。
