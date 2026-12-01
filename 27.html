@@ -531,7 +531,7 @@ ENV DATABASE_URL=postgres://user:pass@host:5432/todos
 EXPOSE 3000
 CMD ["todo-api"]</code></pre>
 
-        <p>最终镜像大小通常只有30-50MB——远小于一个包含Node.js + npm依赖的镜像（通常在200MB以上）。</p>
+        <p>最终镜像大小主要取决于基础镜像和二进制本身：静态链接的 release 二进制通常在个位数到几十 MB 量级。具体数字请用 <code>docker images</code> 看你自己的构建结果——镜像大小随基础镜像（如 <code>debian:bookworm-slim</code> 与 <code>scratch</code>）差别很大，本文不给出固定数值（未在本仓重算）。</p>
 
         <div class="warning">
             <strong>一个常见的遗漏</strong>：写 CRUD 时很容易只处理业务字段，忘了给<code>PATCH</code>和<code>PUT</code>请求的请求体加大小限制。在<code>tower-http</code>中，<code>RequestBodyLimitLayer</code>中间件可以防止恶意的大请求体攻击。对本地练手的Todo API来说不是致命问题，但对外提供的服务应当加上，例如<code>.layer(RequestBodyLimitLayer::new(1024 * 1024 /* 1MB */))</code>。
