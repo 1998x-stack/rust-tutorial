@@ -513,11 +513,11 @@ async fn handler() -&gt; Json&lt;UserPosts&gt; {
 
         <p>这才是2026年Rust异步服务的日常——axum处理HTTP请求，sqlx异步查询数据库，全程非阻塞，一个Toml文件管理依赖。整个过程<strong>一个OS线程</strong>就可以同时处理数千个请求。</p>
 
-        <h2>一个真实的故事：阻塞调用让生产环境瘫痪</h2>
+        <h2>一个典型的坑：阻塞调用拖垮异步运行时</h2>
 
-        <p>朋友所在的公司用Rust重写了他们的API网关。上线后的第一个周末，网关在高峰期CPU使用率飙到90%，延迟从5ms涨到800ms。团队排查了两天，最后发现一个微小的错误——有人在认证回调中用了<code>std::thread::sleep(Duration::from_secs(1))</code>来做速率限制，而不是<code>tokio::time::sleep</code>。这个调用阻塞了Tokio的工作线程。当并发量上升到一定程度时，所有工作线程都被阻塞在<code>sleep</code>上，新的请求排队等待，响应时间爆炸。</p>
+        <p>设想一个场景（<strong>教学示意，非真实事故记录</strong>）：一个用 Rust 写的 API 网关，在认证回调里用<code>std::thread::sleep(Duration::from_secs(1))</code>来做速率限制，而不是<code>tokio::time::sleep</code>。这个调用阻塞了 Tokio 的工作线程。Tokio 默认的 multi-thread 运行时只有与 CPU 核心数量相当的工作线程；当同时进入这个回调的请求数赶上工作线程数时，<strong>所有工作线程都被阻塞在<code>sleep</code>上</strong>，其他不相关的任务也无法被调度，延迟就会台阶式上升。</p>
 
-        <p>修复只改了一行代码——把<code>std::thread::sleep</code>换成<code>tokio::time::sleep</code>。但这次事故证明了异步编程最核心的原则：<strong>在异步代码中，你借出的运行时间不是你的——是运行时的</strong>。任何阻塞调用都是对运行时线程池的背叛。</p>
+        <p>修法通常只改一行：把<code>std::thread::sleep</code>换成<code>tokio::time::sleep</code>（或者把阻塞工作交给<code>spawn_blocking</code>/专用线程池）。它说明异步编程最核心的一条原则：<strong>在异步任务里执行阻塞调用，占用的不是“你自己的时间”，而是运行时共享的工作线程</strong>。</p>
 
         <h2>本章小结</h2>
 
