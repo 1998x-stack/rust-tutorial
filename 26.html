@@ -57,12 +57,12 @@
 
         <p>学完前面25章，你掌握了不少Rust的核心概念：所有权、trait、生命周期、闭包、并发、甚至是宏。但学了这么多，你最常被问到的问题可能是——"你学了Rust，到底用它做了什么？"</p>
 
-        <p>我当年学Rust三个月时也有同样的困惑。直到有一天，我需要统计团队Git仓库的提交活跃度，去理解每个开发者的贡献模式。那时我本能地去找现成工具：<code>git shortlog</code>输出太简陋，<code>gitstats</code>又依赖Python。我突然意识到一个绝佳的练习机会——为什么不自己用Rust写一个？</p>
+        <p>很多人在学到这里时也有同样的困惑：概念都懂了，但没一个“自己的东西”。设想一个小需求（<strong>教学示意</strong>）：你想知道某个 Git 仓库里谁提交最多、各改了多少行，并把结果按作者汇总成一张表。现成工具有，但要么输出格式固定不好调，要么需要额外的语言运行时。这正好给了你自己动手写一个的理由。</p>
 
         <p>这章我们要做的是：用Rust构建一个名为<strong>gitstat</strong>的命令行工具，它能分析Git仓库，统计每个作者的提交数量、修改行数，并以漂亮的彩色表格输出。通过这个项目，你将串联起Rust生态中最重要的几块拼图：<code>clap</code>命令行解析、<code>git2</code>仓库分析、<code>anyhow</code>错误处理、<code>colored</code>终端输出，以及<code>cargo publish</code>发布流程。</p>
 
         <div class="highlight">
-            <strong>真实教训</strong>：我第一次写Rust CLI时犯了一个经典错误——把<code>main.rs</code>变成了一个2000行的"上帝文件"。Rust的模块系统让分离关注点变得简单，千万别浪费它。对于CLI工具的最佳实践是：<code>main.rs</code>只做参数解析和入口调度，核心逻辑放在<code>lib.rs</code>中。这样做的另一个好处是——方便集成测试（你可以直接<code>use gitstat::*</code>测试核心函数）。
+            <strong>结构教训</strong>：写 CLI 时很容易把所有逻辑堆进同一个 <code>main.rs</code>，写到数百上千行后变成一个“上帝文件”。Rust的模块系统让分离关注点变得简单，千万别浪费它。对于CLI工具的最佳实践是：<code>main.rs</code>只做参数解析和入口调度，核心逻辑放在<code>lib.rs</code>中。这样做的另一个好处是——方便集成测试（你可以直接<code>use gitstat::*</code>测试核心函数）。
         </div>
 
         <h2>项目初始化</h2>
