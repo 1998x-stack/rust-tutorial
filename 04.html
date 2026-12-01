@@ -65,9 +65,9 @@
 
         <h2>引子：C语言老兵的"use-after-free"噩梦</h2>
 
-        <p>2022年，Google的Chrome安全团队发布了一份报告：Chromium中70%以上的高危安全漏洞都是<strong>内存安全</strong>问题——use-after-free、缓冲区溢出、野指针。如果你关注过CVE安全公告，你会发现"memory corruption"这个关键词出现在几乎每一期公告里。</p>
+        <p>2022年，Google的Chrome安全团队发布过一份关于Chromium内存安全的分析：其严重安全漏洞中绝大多数属于<strong>内存安全</strong>问题——use-after-free、缓冲区溢出、野指针（引自 Chromium 项目的内存安全说明，具体百分比以该文档为准，未在本仓重算）。如果你关注过CVE安全公告，会发现"memory corruption"这个词频繁出现。</p>
 
-        <p>我曾在C++项目中碰到过一个极难排查的bug：一个服务运行几小时后随机崩溃，core dump显示某个对象的虚函数表指针被篡改了。原因是一条代码路径中的对象被提前释放了，而另一条路径还在使用它。这就是经典的<strong>use-after-free</strong>。最终定位花了三天，修复只花了三行。</p>
+        <p>设想一个典型的现场（<strong>教学示意</strong>）：一个服务运行一段时间后随机崩溃，core dump显示某个对象的虚函数表指针被篡改。原因是一条代码路径把对象提前释放了，而另一条路径还在用它。这就是经典的<strong>use-after-free</strong>：读到的内存已经不属于你，行为取决于那块内存后来被谁复用。它的麻烦在于<strong>不马上崩</strong>，所以定位往往比修复贵得多。</p>
 
         <p>Rust的<strong>所有权（Ownership）</strong>系统就是为了从根本上消灭这类问题而生的。它不是靠"小心一点"——而是靠编译器强制执行一套规则。如果你违反规则，连编译都过不了。</p>
 
