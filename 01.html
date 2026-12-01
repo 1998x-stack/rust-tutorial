@@ -119,9 +119,9 @@
                     <td>闭包捕获改进、Cargo新特性、更多const泛型</td>
                 </tr>
                 <tr>
-                    <td>2023</td>
-                    <td>Rust进入Linux 6.1内核（实验性）</td>
-                    <td>系统编程领域的里程碑</td>
+                    <td>2022</td>
+                    <td>Rust进入Linux内核（初期标注为实验性）</td>
+                    <td>系统编程领域的里程碑；该实验性标注至今未撤销</td>
                 </tr>
                 <tr>
                     <td>2024</td>
@@ -129,18 +129,18 @@
                     <td>新的impl Trait语法、异步改进、<code>gen</code>块</td>
                 </tr>
                 <tr>
-                    <td>2026</td>
-                    <td><strong>Rust 1.96.0</strong>（当前最新）</td>
-                    <td>持续六周一个版本的稳定迭代</td>
+                    <td>此后</td>
+                    <td><strong>持续六周一个版本地迭代</strong></td>
+                    <td>具体版本号以官方公告为准，本表不写死</td>
                 </tr>
             </tbody>
         </table>
 
-        <h3>2026年的Rust生态</h3>
+        <h3>当下的Rust生态</h3>
 
         <p>Rust 的稳定版按六周一个的节奏发布，具体版本号请以<code>rustc --version</code>或官方公告为准（本章不写死版本号，它会过时）。生态方面：</p>
         <ul>
-            <li><strong>Linux内核</strong>：Rust支持已从实验性转为生产就绪，越来越多的驱动子系统使用Rust重写</li>
+            <li><strong>Linux内核</strong>：主线内核中的Rust支持仍标注为<strong>实验性</strong>（与上表一致），已有部分驱动子系统用Rust编写；是否"生产就绪"取决于具体发行版与厂商支持策略，本章不代为下结论</li>
             <li><strong>WebAssembly</strong>：Rust是Wasm生态中的一等公民，<code>wasm-pack</code>工具链非常成熟</li>
             <li><strong>云计算</strong>：AWS（Firecracker微虚拟机）、Cloudflare（Pingora）、Figma等巨头深度使用Rust</li>
             <li><strong>AI/ML</strong>：<code>candle</code>、<code>burn</code>等深度学习框架崛起，Rust在推理侧开始挑战Python</li>
@@ -199,9 +199,9 @@
 
         <h3>生态成熟度</h3>
 
-        <p>2026年的Rust生态已经非常成熟：</p>
+        <p>如今的Rust生态已经非常成熟：</p>
         <ul>
-            <li><strong>包管理</strong>：<code>crates.io</code>上已有超过20万个crate</li>
+            <li><strong>包管理</strong>：<code>crates.io</code>上的crate数量已达十万量级以上（数字随时间变化，以<code>crates.io</code>官方统计为准，本章不写死）</li>
             <li><strong>工具链</strong>：<code>rustfmt</code>、<code>clippy</code>、<code>rust-analyzer</code>已经成为行业标杆级的工具</li>
             <li><strong>标准库</strong>：涵盖常见的数据结构、网络、文件操作、并发原语</li>
             <li><strong>就业市场</strong>：各大厂对Rust工程师的需求持续增长，薪酬水平稳居第一梯队</li>
@@ -227,8 +227,8 @@
 
         <p>安装完成后，验证以下三个命令是否正常工作：</p>
 
-        <pre><code>rustc --version   # 输出类似: rustc 1.96.0 (2026-xx-xx)
-cargo --version   # 输出类似: cargo 1.96.0 (xxx)
+        <pre><code>rustc --version   # 输出类似: rustc 1.x.y (发布日期)
+cargo --version   # 输出类似: cargo 1.x.y (哈希)
 rustup show       # 显示当前工具链信息</code></pre>
 
         <div class="tip">
@@ -392,7 +392,7 @@ cargo fmt</code></pre>
 
         <h2>本章小结</h2>
 
-        <p>这一章我们走过了Rust的历史长廊：从Graydon Hoare的个人项目，到Mozilla的Servo引擎，再到Linux内核的正式接纳。我们讨论了为什么Rust值得学习——内存安全、零成本抽象、无畏并发，以及2026年成熟的生态。然后我们亲手搭建了开发环境，用<code>rustc</code>和<code>Cargo</code>分别运行了第一个Rust程序，最后配置了编辑器工具链。</p>
+        <p>这一章我们走过了Rust的历史长廊：从Graydon Hoare的个人项目，到Mozilla的Servo引擎，再到Linux内核的正式接纳。我们讨论了为什么Rust值得学习——内存安全、零成本抽象、无畏并发，以及当下成熟的生态。然后我们亲手搭建了开发环境，用<code>rustc</code>和<code>Cargo</code>分别运行了第一个Rust程序，最后配置了编辑器工具链。</p>
 
         <p>从下一章开始，我们将真正进入Rust语言的核心——变量与数据类型。你将开始接触Rust最与众不同的地方：不可变性、类型推导、以及为所有权系统打基础的所有概念。打开第2章，我们继续前行。</p>
 
