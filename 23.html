@@ -55,11 +55,11 @@
 
         <h2>开篇：一个JSON库引发的"血案"</h2>
 
-        <p>我曾经接手过一个Rust项目，它在生产环境中每处理大约10万条消息就会神秘崩溃一次。日志中没有任何Error级别的输出，只有一句玄学的<code>thread 'main' panicked at ...</code>，指向一个JSON反序列化的地方。</p>
+        <p>设想一个接手项目的情形（<strong>教学示意，非真实项目记录</strong>）：服务每隔一段时间就会神秘崩溃一次，日志里没有Error级别输出，只有一句<code>thread 'main' panicked at ...</code>，指向一个JSON反序列化的地方。这类"低频率 + 无线索"的崩溃往往最难定位。</p>
 
-        <p>调查发现，前任开发者没有使用Rust生态中最主流的<code>serde_json</code>，而是手工编写JSON解析逻辑——用字符串分割配合<code>regex</code>来提取字段。这个"手搓JSON解析器"在遇到某个特定格式的嵌套字段时就会panic。替换成<code>serde_json</code>之后，不仅bug消失了，解析性能还提升了将近40倍。</p>
+        <p>再设想根因是没有用<code>serde_json</code>，而是手写了JSON解析逻辑——用字符串分割配合<code>regex</code>提取字段。这种写法一旦遇到字符串里含转义引号、嵌套结构或字段顺序变化，就很容易切片到非法边界而panic。换成<code>serde_json</code>后，这类输入被当作正常解析路径处理（非法输入返回<code>Err</code>而不是崩溃）。至于性能差多少，取决于原实现和输入，需自己用仓内数据实测，本章不给具体倍数。</p>
 
-        <p>这个故事告诉我们一个道理：<strong>在Rust生态中，选对库比什么都重要。</strong>经过近十年的发展，Rust的crates.io上已经拥有超过20万个crate，几乎每个领域都形成了公认的"最佳选择"。本章我们就来系统梳理这些生产级常用库，让你在项目选型时不再纠结。</p>
+        <p>这个故事告诉我们一个道理：<strong>在Rust生态中，选对库比什么都重要。</strong>crates.io上的crate数量随时间增长，可以从crates.io首页实时看到；本章不引用固定数字。下面就系统梳理各领域的主流库，让你在项目选型时不再纠结。</p>
 
         <h2>生态概览</h2>
 
@@ -71,7 +71,6 @@
                     <th>类别</th>
                     <th>推荐Crate</th>
                     <th>用途</th>
-                    <th>周下载量（估算）</th>
                 </tr>
             </thead>
             <tbody>
@@ -79,46 +78,40 @@
                     <td>序列化</td>
                     <td>serde + serde_json</td>
                     <td>JSON / TOML / YAML / BSON 等格式的序列化框架</td>
-                    <td>5,000万+</td>
                 </tr>
                 <tr>
                     <td>数据并行</td>
                     <td>rayon</td>
                     <td>无锁数据并行，将顺序迭代器一键转为并行</td>
-                    <td>2,000万+</td>
                 </tr>
                 <tr>
                     <td>CLI参数解析</td>
                     <td>clap</td>
                     <td>命令行参数、标志、子命令的声明式解析</td>
-                    <td>1,500万+</td>
                 </tr>
                 <tr>
                     <td>HTTP客户端</td>
                     <td>reqwest</td>
                     <td>同步/异步HTTP客户端，支持TLS、Cookie、代理</td>
-                    <td>1,200万+</td>
                 </tr>
                 <tr>
                     <td>时间处理</td>
                     <td>chrono</td>
                     <td>日期时间解析、时区转换、时间计算</td>
-                    <td>3,000万+</td>
                 </tr>
                 <tr>
                     <td>正则表达式</td>
                     <td>regex</td>
                     <td>高性能正则匹配与替换</td>
-                    <td>2,500万+</td>
                 </tr>
                 <tr>
                     <td>错误处理</td>
                     <td>anyhow / thiserror</td>
                     <td>方便的错误类型定义与错误传播</td>
-                    <td>3,000万+</td>
                 </tr>
             </tbody>
         </table>
+        <p style="font-size: 0.9rem; color: #666;">表中不列具体下载量：该数字随时间变化，请以 crates.io 页面的 Recent Downloads 为准。</p>
 
         <div class="tip">
             <strong>选型原则</strong>：优先选择<strong>下载量大 + 维护活跃 + 文档完善</strong>的crate。crates.io页面上的"Last Updated"和"Recent Downloads"是很好的参考指标。对于新项目，不要追求"最新最酷"的库——稳定和社区共识更重要。
@@ -232,7 +225,7 @@ fn main() -&gt; Result&lt;(), serde_json::Error&gt; {
         </ul>
 
         <div class="highlight">
-            <strong>性能提示</strong>：如果性能至关重要，可以开启serde_json的<code>arbitrary_precision</code>功能或使用<code>simd-json</code>替代serde_json——后者利用SIMD指令将JSON解析速度提升2-3倍。但请注意<code>simd-json</code>对JSON格式的合法性检查比serde_json略宽松。
+            <strong>性能提示</strong>：如果性能至关重要，可以开启serde_json的<code>arbitrary_precision</code>功能改动精度语义，或使用<code>simd-json</code>替代serde_json——它用 SIMD 指令做解析。两者性能差距多大取决于输入分布，需自己构造数据集实测（本章未在本仓重算任何解析基准）。但请注意<code>simd-json</code>对JSON 合法性要求与 serde_json 不完全一致，迁移前需验证。
         </div>
 
         <h2>Rayon — 数据并行的瑞士军刀</h2>
@@ -498,7 +491,7 @@ fn main() {
 
         <h3>regex — 正则表达式</h3>
 
-        <p>Rust的<strong>regex</strong>库以性能著称，它在编译期对正则表达式进行优化，匹配速度通常比PCRE快数倍。而且它自动保证内存安全——没有回溯溢出攻击的风险。</p>
+        <p>Rust的<strong>regex</strong>库以性能著称：它在编译期把正则编译成自动机，保证匹配时间与输入长度呈线性关系（无回溯）。这意味着不存在回溯爆炸式退化，但“比 PCRE 快多少”取决于具体模式与输入，本章不引用未重算的倍数。</p>
 
         <pre><code>use regex::Regex;
 
