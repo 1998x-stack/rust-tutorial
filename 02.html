@@ -55,7 +55,7 @@
 
         <h2>引子：一个"为什么变量不能变"的故事</h2>
 
-        <p>几年前，一位从Java转Rust的朋友在群里吐槽："我写了3年代码，头一次被编译器教育说变量不能重新赋值。Rust是不是太死板了？"他在Java里习惯了一个变量名反复重用，到了Rust发现<code>let x = 1;</code>之后，<code>x = 2;</code>竟然编译不过。他当时觉得Rust不讲道理。</p>
+        <p>很多从Java或Python转过来的读者会碰到同一个疑惑（<strong>教学示意</strong>）：习惯了同一个变量名反复赋值，到了Rust发现<code>let x = 1;</code>之后写<code>x = 2;</code>竟然编译不过。第一反应往往是“Rust是不是太死板了？”</p>
 
         <p>其实，这不是"死板"，恰恰是Rust设计中最聪明的决定之一。<strong>默认不可变</strong>（immutable by default）迫使你写出意图更清晰的代码——你告诉编译器和后来读代码的人："这个值定了就不会变。"在并发场景下，不可变数据天然就是线程安全的，这为第4章的所有权系统奠定了基础。</p>
 
@@ -339,7 +339,7 @@ spaces = spaces.len();     // 类型不匹配！&amp;str != usize</code></pre>
         <p>阴影的典型使用场景：你在处理用户输入时，一开始是字符串，经过解析后变成数字——用同一个名字让代码更清晰。</p>
 
         <div class="highlight">
-            <strong>一个实战教训</strong>：有次我在写一个解析器时，为了省事不用阴影，给不同阶段的数据起了五个不同的名字：<code>raw_input</code>、<code>trimmed_input</code>、<code>parsed_value</code>、<code>validated_value</code>、<code>final_result</code>。后来review代码时自己都晕了。改用阴影后，五步处理统一用<code>value</code>这个名字，配合作用域和注释，代码清晰了很多。善用阴影能让代码更简洁，但也别过度——在同一个作用域内反复遮蔽同一个名字反而会造成困惑。
+            <strong>一个常见的取舍</strong>：不使用阴影时，同一个值在不同处理阶段往往要起一串不同的名字（比如<code>raw_input</code> → <code>trimmed_input</code> → <code>parsed_value</code> → <code>validated_value</code>）。名字一多，读代码的人（包括几周后的你）就得在脑子里维护一张对照表。用阴影后，各阶段可以统一叫<code>value</code>，类型变化由编译器跟踪。但阴影也别滥用——在同一个作用域内反复遮蔽同一个名字，反而会把“现在这个 <code>value</code> 是哪一步的”变模糊。
         </div>
 
         <h2>本章小结</h2>
