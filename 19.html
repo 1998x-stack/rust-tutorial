@@ -150,7 +150,7 @@ fn main() {
         <p>注意<code>Rc::clone</code>非常轻量——它只增加引用计数，<strong>不深拷贝数据</strong>。对比<code>vec.clone()</code>可能O(n)的开销，<code>Rc::clone</code>是O(1)的。</p>
 
         <div class="tip">
-            <strong>引用计数的代价</strong>：<code>Rc::clone</code>虽然轻量，但频繁clone（比如在循环中）仍然有原子操作的开销。<code>Rc</code>使用非原子操作，所以比<code>Arc</code>更快——但仅限于单线程。在并发场景请用<code>Arc</code>。
+            <strong>引用计数的代价</strong>：<code>Rc::clone</code>轻量，但并不是免费的——它每次都会修改计数器。关键区别在于：<code>Rc</code>用普通的非原子读写更新计数，<code>Arc</code>用原子操作（原子指令通常比普通读写贵）。因此单线程场景下<code>Rc</code>更便宜，但频繁clone（比如循环中）仍会把这份计数开销累起来。
         </div>
 
         <h3>Arc&lt;T&gt; — 线程安全的引用计数</h3>
@@ -178,7 +178,7 @@ fn main() {
 }</code></pre>
 
         <div class="highlight">
-            <strong>Rc vs Arc 选型</strong>：默认优先用<code>Rc</code>——非原子操作更快。只有确定数据要跨越线程边界时才升级到<code>Arc</code>。千万别在单线程场景用<code>Arc</code>——它的原子操作有可测量的性能损耗。
+            <strong>Rc vs Arc 选型</strong>：默认优先用<code>Rc</code>——非原子操作，没有原子指令的额外开销。只有确定数据要跨越线程边界时才升级到<code>Arc</code>。反过来，单线程场景用<code>Arc</code>也能编过，只是白白多付原子操作的成本。
         </div>
 
         <h2>RefCell&lt;T&gt;与内部可变性 — 运行时借用检查</h2>
@@ -416,9 +416,11 @@ fn main() {
 
         <p style="font-size: 0.9rem; color: #666;">* <code>Mutex&lt;T&gt;</code>将在第20章并发编程中详细讨论。</p>
 
-        <h2>一个真实的故事：RefCell panic 到生产事故</h2>
+        <h2>一个典型的坑：RefCell 的嵌套借用 panic</h2>
 
-        <p>我曾在一个开源项目的issue里看到一个让人背脊发凉的报告：某个Rust缓存库在运行两周后突然panic了。原因是在一个<code>Rc&lt;RefCell&lt;HashMap&gt;&gt;</code>的代码路径中，一个<code>borrow_mut()</code>在回调函数里被重复调用——第一次的<code>RefMut</code>还没drop，第二次的<code>borrow_mut()</code>就触发了运行时panic。因为没有仔细的<code>RefCell</code>使用审查，这个bug进入生产环境。它不像空指针或use-after-free那么致命——但一个两周才触发一次的非确定性panic，在运维上简直是噩梦。</p>
+        <p>设想一段代码（<strong>教学示意，非真实事故记录</strong>）：一个<code>Rc&lt;RefCell&lt;HashMap&gt;&gt;</code>被一个回调路径重复借用——第一次的<code>RefMut</code>还没被drop，回调里又调了一次<code>borrow_mut()</code>。这时<code>RefCell</code>的运行时借用检查会直接<code>panic!</code>，错误信息类似<code>already borrowed: BorrowMutError</code>。</p>
+
+        <p>这类bug的麻烦之处在于触发条件：只要嵌套借用真的发生，panic就是<strong>确定性的</strong>；但如果那条路径只在特定输入或特定回调顺序下才走到，它在测试里可能一直不出现，直到线上才暴露。它不像悬垂引用那样内存不安全——但定位成本高。</p>
 
         <p>教训：<strong>RefCell不是免罪金牌</strong>。每当你在代码中写下<code>RefCell</code>，都要问自己：这段代码能否通过重构避免运行时借用检查？如果答案是否定的，至少确保<code>borrow</code>和<code>borrow_mut</code>的作用域尽可能地短，并且用断言或日志在关键路径上确认借用顺序的正确性。</p>
 
