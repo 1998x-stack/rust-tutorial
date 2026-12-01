@@ -61,7 +61,7 @@
                address: &str, city: &str, zip: &str, active: bool) -> User
 </code></pre>
 
-        <p>调用者的代码更是壮观——8个参数按顺序传，非常容易搞混参数位置。果不其然，有个调用把<code>city</code>和<code>zip</code>传反了，但同为字符串类型，编译器根本不会报错，直到生产环境才发现地址错误。</p>
+        <p>调用者的代码更是壮观——8个参数按顺序传，非常容易搞混参数位置。更麻烦的是这种错误是静默的：设想某次调用把 <code>city</code> 和 <code>zip</code> 两个 <code>&amp;str</code> 参数写反了（<strong>教学示意</strong>），两者类型相同，编译器不会报错，只有在运行时看到一条地址错乱的数据才会发现。</p>
 
         <p>如果在Rust中用<strong>结构体</strong>来重构这个代码，结果会是这样的：</p>
 
